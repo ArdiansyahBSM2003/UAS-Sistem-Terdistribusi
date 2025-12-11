@@ -1,6 +1,6 @@
 # UAS Sistem Paralel dan Terdistribusi - Distributed Log Aggregator
 
-Halo! 👋 Ini adalah repository untuk tugas UAS mata kuliah **Sistem Paralel dan Terdistribusi**. 
+Halo!  Ini adalah repository untuk tugas UAS mata kuliah **Sistem Paralel dan Terdistribusi**. 
 
 Di project ini, saya membuat sebuah sistem **Log Aggregator** sederhana yang dirancang untuk menangani pengiriman data log secara terdistribusi. Fokus utamanya adalah memastikan data yang masuk tetap konsisten, tidak ada duplikasi (idempotency), dan bisa menangani banyak request sekaligus (concurrency).
 
@@ -8,7 +8,7 @@ Di project ini, saya membuat sebuah sistem **Log Aggregator** sederhana yang dir
 
 ---
 
-## 🤔 Apa yang project ini lakukan?
+## Apa yang project ini lakukan?
 
 Secara sederhana, sistem ini menerima "event" atau log dari berbagai sumber (Publisher), lalu menyimpannya ke database. Tapi, ada tantangannya:
 1.  **Mencegah Data Ganda**: Kalau ada event yang dikirim dua kali (misalnya karena koneksi error lalu retry), sistem ini pinter, dia bakal tau itu data yang sama dan cuma simpan satu aja. Ini namanya *Idempotency*.
@@ -17,7 +17,7 @@ Secara sederhana, sistem ini menerima "event" atau log dari berbagai sumber (Pub
 
 ---
 
-## 🛠️ Arsitektur Singkat
+##  Arsitektur Singkat
 
 Sistem ini terdiri dari beberapa bagian yang jalan bareng-bareng:
 
@@ -33,7 +33,7 @@ Gambaran kasarnya gini:
 
 ---
 
-## 🚀 Cara Menjalankan (Gampang Banget!)
+## Cara Menjalankan
 
 Pastikan di laptop kamu sudah terinstall **Docker** dan **Docker Compose** ya.
 
@@ -55,7 +55,7 @@ docker compose down
 
 ---
 
-## 📡 Cara Pakai API-nya
+## Cara Pakai API-nya
 
 Kalau sistem sudah jalan, kamu bisa buka browser dan akses alamat ini:
 
@@ -83,7 +83,7 @@ Kalau kamu kirim JSON yang sama persis dua kali, yang kedua bakal dianggap sukse
 
 ---
 
-## 🧪 Cara Testing
+##  Cara Testing
 
 Saya juga udah siapin script buat ngetes apakah fitur anti-duplikatnya beneran jalan.
 
@@ -102,7 +102,7 @@ Nanti bakal kelihatan laporan test-nya, apakah sistem berhasil menolak data dupl
 
 ---
 
-## 📂 Struktur Folder
+##  Struktur Folder
 
 Biar gak bingung nyari file-nya:
 
@@ -114,9 +114,9 @@ Biar gak bingung nyari file-nya:
 
 ---
 
-## 📝 Catatan Tambahan
+## Catatan Tambahan
 
 *   Data database aman tersimpan di volume Docker, jadi kalau container dimatiin, datanya gak ilang.
 *   Kalau mau hapus bersih semua data, pake perintah `docker compose down -v`.
 
-Sekian penjelasan singkatnya. Semoga project ini bisa memenuhi kriteria penilaian UAS. Terima kasih! 🙏
+Sekian penjelasan singkatnya. Semoga project ini bisa memenuhi kriteria penilaian UAS. Terima kasih! 
