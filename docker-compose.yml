@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Database untuk persistensi dan deduplication
+  storage:
+    image: postgres:16-alpine
+    container_name: uas-storage
+    environment:
+      POSTGRES_DB: aggregator_db
+      POSTGRES_USER: aggregator_user
+      POSTGRES_PASSWORD: aggregator_pass
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - uas-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aggregator_user -d aggregator_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+
+  # 2. Redis sebagai message broker
+  broker:
+    image: redis:7-alpine
+    container_name: uas-broker
+    volumes:
+      - broker_data:/data
+    networks:
+      - uas-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 3. Aggregator Service - Consumer dan API
+  aggregator:
+    build:
+      context: ./aggregator
+      dockerfile: Dockerfile
+    container_name: uas-aggregator
+    image: uas-aggregator:latest
+    depends_on:
+      storage:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://aggregator_user:aggregator_pass@storage:5432/aggregator_db
+      - REDIS_URL=redis://broker:6379
+      - WORKERS=4
+      - LOG_LEVEL=INFO
+    ports:
+      - "8080:8080"
+    networks:
+      - uas-network
+    volumes:
+      - aggregator_logs:/app/logs
+    restart: unless-stopped
+
+  # 4. Publisher Service - Event Generator dengan Duplikasi
+  publisher:
+    build:
+      context: ./publisher
+      dockerfile: Dockerfile
+    container_name: uas-publisher
+    image: uas-publisher:latest
+    depends_on:
+      - aggregator
+      - broker
+    environment:
+      - AGGREGATOR_URL=http://aggregator:8080
+      - REDIS_URL=redis://broker:6379
+      - DUPLICATE_RATE=0.30
+      - TOTAL_EVENTS=20000
+      - BATCH_SIZE=100
+    networks:
+      - uas-network
+    volumes:
+      - publisher_logs:/app/logs
+
+networks:
+  uas-network:
+    driver: bridge
+    internal: false  # Untuk demo lokal, set false agar bisa diakses dari host
+
+volumes:
+  pg_data:
+    driver: local
+  broker_data:
+    driver: local
+  aggregator_logs:
+    driver: local
+  publisher_logs:
+    driver: local
